@@ -1,0 +1,9 @@
+{
+  "normal_model": "sonnet",
+  "advanced_model": "opus",
+  "advanced_agent": "advanced-expert",
+  "enforce": true,
+  "allow_other_subagents_web": true,
+  "check_interval_days": 7,
+  "update_source": "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+}
