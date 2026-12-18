@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接客メモ帳</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; background: #f6f6f2; color: #222; font-size: 18px; line-height: 1.6; }
+  h1 { font-size: 1.4em; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 1em; padding: 8px; min-height: 70px; }
+  button { margin-top: 16px; font-size: 1em; padding: 10px 20px; cursor: pointer; }
+  .card { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-top: 12px; }
+  .date { color: #666; font-size: 0.85em; }
+  .hint { color: #555; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>接客メモ帳</h1>
+<p class="hint">今日の接客で心に残ったことを1つだけ書きます。短くて構いません。書いた内容はこのパソコンの中だけに保存され、外には送られません。</p>
+
+<label for="who">お客さんの様子</label>
+<textarea id="who" placeholder="例:商品を手に取って、長く迷っていた"></textarea>
+<label for="said">自分が言ったこと・したこと</label>
+<textarea id="said" placeholder="例:「何にお使いですか?」と聞いた"></textarea>
+<label for="result">その結果</label>
+<textarea id="result" placeholder="例:使い道が分かり、ぴったりの物を勧められて買ってもらえた"></textarea>
+<label for="learn">気づいたこと</label>
+<textarea id="learn" placeholder="例:迷っている人には、まず用途を聞くとよい"></textarea>
+<button id="save">保存する</button>
+<button id="export">全部を文章にして書き出す</button>
+
+<h2>これまでの記録(<span id="count">0</span>件)</h2>
+<div id="list"></div>
+
+<script>
+const KEY = "sekkyaku-memo";
+const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+const store = (items) => localStorage.setItem(KEY, JSON.stringify(items));
+const ids = ["who", "said", "result", "learn"];
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render() {
+  const items = load();
+  document.getElementById("count").textContent = items.length;
+  document.getElementById("list").innerHTML = items.slice().reverse().map(i =>
+    `<div class="card"><div class="date">${esc(i.date)}</div>
+     <div><b>様子:</b>${esc(i.who)}</div>
+     <div><b>言ったこと:</b>${esc(i.said)}</div>
+     <div><b>結果:</b>${esc(i.result)}</div>
+     <div><b>気づき:</b>${esc(i.learn)}</div></div>`).join("");
+}
+
+document.getElementById("save").onclick = () => {
+  const entry = { date: new Date().toLocaleString("ja-JP") };
+  ids.forEach(id => entry[id] = document.getElementById(id).value.trim());
+  if (!ids.some(id => entry[id])) { alert("どれか1つ書いてください。"); return; }
+  const items = load(); items.push(entry); store(items);
+  ids.forEach(id => document.getElementById(id).value = "");
+  render();
+};
+
+document.getElementById("export").onclick = () => {
+  const text = load().map((i, n) =>
+    `【${n + 1}】${i.date}\nお客さんの様子:${i.who}\n自分の対応:${i.said}\n結果:${i.result}\n気づき:${i.learn}\n`).join("\n");
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "接客メモ.txt"; a.click();
+};
+
+render();
+</script>
+</body>
+</html>
